@@ -1,2 +1,44 @@
-# systemone-organizer
-Group various skills into related categories using AI. (We are using System Type One models)
+# SystemOne Organizer
+
+A pure web-based **Preact + Tailwind CSS v4 + Vite** application for organizing arbitrary terms into categories using Cloudflare Workers AI's [`@cf/cloudflare/clef-flash`](https://developers.cloudflare.com/workers-ai/models/clef-flash/) decision model.
+
+Live GitHub Pages site: **https://technicool.github.io/systemone-organizer/**
+
+## Features
+
+- **3-Column Term Table (`Category` | `Terms` | `Count`)**
+  - Add, inline-rename, or delete categories; manually add, remove, or reassign individual terms.
+  - Terms render as comma-separated text for clean native selection, plus a per-row **Copy** button that copies `term1, term2, ...` to the clipboard.
+  - **Copy Markdown** exports all categories and terms as a Markdown nested list (`- **Category**` with indented `- Term` items) or `## Category` headings.
+  - **Import** supports pasting Markdown nested lists, `## Heading` sections, or `**Heading:** term1, term2` blocks.
+- **AI Sorting via Cloudflare Clef Decision Model**
+  - Enter new terms one per line and click **Add & Sort** (`⌘/Ctrl + Enter`).
+  - Each term is classified using `@cf/cloudflare/clef-flash` with your current categories and their existing terms as choice criteria.
+- **Client-Only Storage**
+  - Categories and API settings are stored only in your browser's `localStorage`.
+
+## Using with Your Cloudflare API Token
+
+1. Open **Cloudflare API Settings** at the top of the page.
+2. Enter your **Cloudflare Account ID** and a **Cloudflare API Token** with **Workers AI: Read/Edit** permissions.
+3. **CORS Proxy note for browser usage:** Cloudflare's global `api.cloudflare.com` endpoint does not return `Access-Control-Allow-Origin` headers for browser origins.
+   - When running **locally** with `npm run dev`, open **Advanced & CORS Proxy** and click `/cf-api` to route through Vite's built-in dev proxy.
+   - When using the **GitHub Pages** site, deploy the 20-line Cloudflare Worker shown in the **Advanced & CORS Proxy** panel and paste your `workers.dev` URL into **API Base URL / CORS Proxy**.
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+## Build & Test
+
+```bash
+npm test
+npm run build
+```
+
+## Deployment
+
+Pushing to `main` triggers [.github/workflows/deploy.yml](.github/workflows/deploy.yml) to build `dist/` and deploy it to GitHub Pages. Ensure **Settings → Pages → Source** is set to **GitHub Actions** in the GitHub repository settings.
