@@ -310,8 +310,8 @@ export function App() {
   };
 
   return (
-    <div class="min-h-screen bg-white text-slate-900">
-      <header class="mx-auto max-w-5xl px-4 pt-10 pb-6 sm:px-6">
+    <div class="flex min-h-screen flex-col bg-white text-slate-900">
+      <header class="mx-auto w-full max-w-5xl px-4 pt-10 pb-6 sm:px-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="space-y-1.5">
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -340,7 +340,7 @@ export function App() {
         </div>
       </header>
 
-      <main class="mx-auto max-w-5xl space-y-6 px-4 pb-14 sm:px-6">
+      <main class="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 pb-14 sm:px-6">
         <SettingsPanel
           settings={settings}
           onUpdateSettings={setSettings}
@@ -388,6 +388,18 @@ export function App() {
           onCopyText={handleCopyText}
         />
       </main>
+
+      <footer class="mx-auto w-full max-w-5xl border-t border-slate-200 px-4 py-6 text-sm text-slate-500 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p>Copyright Marshall Anschutz</p>
+          <a
+            href="https://manschutz.com/"
+            class="font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-950 hover:decoration-slate-500"
+          >
+            manschutz.com
+          </a>
+        </div>
+      </footer>
 
       <ImportModal
         isOpen={isImportOpen}
