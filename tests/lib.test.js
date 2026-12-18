@@ -7,6 +7,7 @@ import {
   pickCategoryForTerm,
 } from '../src/lib/cloudflare.js';
 import {
+  formatCategoriesCsv,
   formatMarkdownHeadings,
   formatMarkdownNestedList,
   formatTermsCsv,
@@ -195,6 +196,14 @@ test('formatters output comma-separated and Markdown nested/heading formats', ()
   assert.equal(
     formatMarkdownHeadings(categories),
     '## Frontend\n- Preact\n- Vite\n\n## Data\n- PostgreSQL',
+  );
+  assert.equal(
+    formatCategoriesCsv([
+      { name: 'Frontend', terms: ['Preact', 'Vite'] },
+      { name: 'Data, "SQL"', terms: ['PostgreSQL'] },
+      { name: 'Empty', terms: [] },
+    ]),
+    'Category,Terms,Count\nFrontend,"Preact, Vite",2\n"Data, ""SQL""",PostgreSQL,1\nEmpty,,0',
   );
 });
 

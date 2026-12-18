@@ -30,6 +30,33 @@ export function formatTermsCsv(terms) {
   return (terms || []).map((t) => String(t).trim()).filter(Boolean).join(', ');
 }
 
+function escapeCsvCell(value) {
+  const str = String(value ?? '');
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/**
+ * Format categories as a 3-column CSV (Category, Terms, Count) with all terms per row in the Terms column.
+ * @param {Array<{ name: string, terms: string[] }>} categories
+ * @returns {string}
+ */
+export function formatCategoriesCsv(categories) {
+  const rows = ['Category,Terms,Count'];
+  for (const category of categories || []) {
+    const name = String(category.name ?? '').trim();
+    if (!name) continue;
+    const cleanTerms = (category.terms || []).map((t) => String(t).trim()).filter(Boolean);
+    const termsCell = cleanTerms.join(', ');
+    rows.push(
+      [escapeCsvCell(name), escapeCsvCell(termsCell), String(cleanTerms.length)].join(','),
+    );
+  }
+  return rows.join('\n');
+}
+
 /**
  * Format categories and their terms as a Markdown nested list with bold headers.
  * @param {Array<{ name: string, terms: string[] }>} categories

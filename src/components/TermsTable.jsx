@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
+  formatCategoriesCsv,
   formatMarkdownHeadings,
   formatMarkdownNestedList,
   formatTermsCsv,
@@ -96,8 +97,11 @@ export function TermsTable({
   };
 
   const handleCopyAllCsv = async () => {
-    const allTerms = categories.flatMap((c) => c.terms);
-    const ok = await onCopyText(formatTermsCsv(allTerms), `Copied all ${allTerms.length} terms (comma-separated)`);
+    const csv = formatCategoriesCsv(categories);
+    const ok = await onCopyText(
+      csv,
+      `Copied ${categories.length} ${categories.length === 1 ? 'category' : 'categories'} as CSV`,
+    );
     if (ok) {
       setCopiedAllCsv(true);
       setTimeout(() => setCopiedAllCsv(false), 1800);
@@ -114,13 +118,13 @@ export function TermsTable({
   };
 
   return (
-    <section class="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+    <section class="rounded-2xl border border-emerald-200/70 bg-white shadow-xs overflow-hidden">
       {/* Toolbar */}
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/60 px-5 py-3.5">
+      <div class="card-surface-mint flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200/60 px-6 py-4">
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative">
             <svg
-              class="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-slate-400"
+              class="pointer-events-none absolute left-3 top-2 h-4 w-4 text-slate-400"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -134,53 +138,53 @@ export function TermsTable({
               type="search"
               value={filterText}
               onInput={(e) => setFilterText(e.currentTarget.value)}
-              placeholder="Filter categories or terms..."
+              placeholder="Filter..."
               aria-label="Filter categories or terms"
-              class="w-52 rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              class="w-48 rounded-full border border-slate-200 bg-white py-1.5 pl-9 pr-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setShowNewCategory((prev) => !prev)}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:border-slate-300 hover:bg-slate-50 transition"
           >
             <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
             </svg>
-            Add Category
+            Add category
           </button>
 
           <button
             type="button"
             onClick={onOpenImport}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:border-slate-300 hover:bg-slate-50 transition"
           >
             Import
           </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-lg shadow-xs">
+          <div class="inline-flex rounded-full shadow-xs">
             <button
               type="button"
               onClick={handleCopyMarkdown}
               disabled={categories.length === 0}
-              class="inline-flex items-center gap-1.5 rounded-l-lg border border-sky-600 bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-300 transition"
+              class="inline-flex items-center gap-1.5 rounded-l-full bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300 transition"
             >
               <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
                 <path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
               </svg>
-              <span>{copiedMarkdown ? 'Copied Markdown!' : 'Copy Markdown'}</span>
+              <span>{copiedMarkdown ? 'Copied!' : 'Copy Markdown'}</span>
             </button>
             <select
               aria-label="Markdown export format"
               value={markdownFormat}
               onChange={(e) => setMarkdownFormat(e.currentTarget.value)}
-              class="rounded-r-lg border border-l-0 border-sky-700 bg-sky-700 px-2 py-1.5 text-xs font-medium text-white focus:outline-none"
+              class="rounded-r-full border-l border-emerald-600 bg-emerald-800 px-2.5 py-1.5 text-xs font-medium text-white focus:outline-none"
             >
-              <option value="nested">Nested list</option>
+              <option value="nested">List</option>
               <option value="headings">Headings</option>
             </select>
           </div>
@@ -188,26 +192,26 @@ export function TermsTable({
           <button
             type="button"
             onClick={handleCopyAllCsv}
-            disabled={totalTerms === 0}
-            class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 transition"
+            disabled={categories.length === 0}
+            class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 transition"
           >
-            {copiedAllCsv ? 'Copied CSV!' : 'Copy All (CSV)'}
+            {copiedAllCsv ? 'Copied!' : 'Copy CSV'}
           </button>
 
           <button
             type="button"
             onClick={onResetSample}
-            class="rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-200/60 hover:text-slate-800 transition"
+            class="rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-white/70 hover:text-slate-800 transition"
             title="Restore starter sample categories"
           >
-            Reset sample
+            Reset
           </button>
 
           {categories.length > 0 && (
             <button
               type="button"
               onClick={onClearAll}
-              class="rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 transition"
+              class="rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 transition"
               title="Clear all categories"
             >
               Clear
@@ -220,11 +224,11 @@ export function TermsTable({
       {showNewCategory && (
         <form
           onSubmit={handleCreateCategory}
-          class="flex flex-wrap items-end gap-3 border-b border-slate-200 bg-sky-50/50 px-5 py-3"
+          class="flex flex-wrap items-end gap-3 border-b border-slate-200/80 bg-emerald-50/40 px-6 py-3.5"
         >
           <div class="flex-1 min-w-[180px]">
-            <label for="new-cat-name" class="block text-xs font-medium text-slate-700 mb-1">
-              Category Name
+            <label for="new-cat-name" class="block text-xs font-semibold text-slate-700 mb-1">
+              Name
             </label>
             <input
               id="new-cat-name"
@@ -233,33 +237,33 @@ export function TermsTable({
               value={newCategoryName}
               onInput={(e) => setNewCategoryName(e.currentTarget.value)}
               placeholder="e.g. Security & Auth"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
           <div class="flex-[2] min-w-[220px]">
-            <label for="new-cat-terms" class="block text-xs font-medium text-slate-700 mb-1">
-              Seed Terms (optional, comma-separated)
+            <label for="new-cat-terms" class="block text-xs font-semibold text-slate-700 mb-1">
+              Seed terms (optional)
             </label>
             <input
               id="new-cat-terms"
               type="text"
               value={newCategoryTerms}
               onInput={(e) => setNewCategoryTerms(e.currentTarget.value)}
-              placeholder="e.g. OAuth2, JWT, Passkeys"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              placeholder="OAuth2, JWT, Passkeys"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
           <div class="flex items-center gap-2">
             <button
               type="submit"
-              class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition"
+              class="rounded-full bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 transition"
             >
               Create
             </button>
             <button
               type="button"
               onClick={() => setShowNewCategory(false)}
-              class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition"
+              class="rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition"
             >
               Cancel
             </button>
@@ -271,14 +275,14 @@ export function TermsTable({
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-left text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <th scope="col" class="w-56 px-5 py-3">
+            <tr class="border-b border-slate-200/80 bg-slate-50/60 text-xs font-semibold text-slate-500">
+              <th scope="col" class="w-56 px-6 py-3">
                 Category
               </th>
-              <th scope="col" class="px-5 py-3">
+              <th scope="col" class="px-6 py-3">
                 Terms
               </th>
-              <th scope="col" class="w-24 px-5 py-3 text-right">
+              <th scope="col" class="w-24 px-6 py-3 text-right">
                 Count
               </th>
             </tr>
@@ -473,7 +477,7 @@ export function TermsTable({
                             type="button"
                             onClick={() => handleCopyRow(cat)}
                             disabled={cat.terms.length === 0}
-                            class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 transition"
+                            class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 transition"
                             title="Copy comma-separated terms"
                           >
                             {isCopied ? (
@@ -485,7 +489,7 @@ export function TermsTable({
                                     clip-rule="evenodd"
                                   />
                                 </svg>
-                                <span class="text-emerald-700">Copied!</span>
+                                <span class="text-emerald-700">Copied</span>
                               </>
                             ) : (
                               <span>Copy</span>
@@ -496,7 +500,7 @@ export function TermsTable({
                     </td>
 
                     {/* Column 3: Count */}
-                    <td class="px-5 py-3.5 text-right">
+                    <td class="px-6 py-3.5 text-right">
                       <span class="inline-flex min-w-[2rem] items-center justify-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">
                         {cat.terms.length}
                       </span>
@@ -508,15 +512,13 @@ export function TermsTable({
           </tbody>
 
           <tfoot>
-            <tr class="border-t border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-600">
-              <td class="px-5 py-2.5">
-                Total: <span class="font-semibold text-slate-900 tabular-nums">{categories.length}</span>{' '}
+            <tr class="border-t border-slate-200/80 bg-slate-50/50 text-xs font-medium text-slate-500">
+              <td class="px-6 py-3">
+                <span class="font-semibold text-slate-900 tabular-nums">{categories.length}</span>{' '}
                 {categories.length === 1 ? 'category' : 'categories'}
               </td>
-              <td class="px-5 py-2.5 text-slate-500">
-                Click any category name to rename, or click a term to reassign.
-              </td>
-              <td class="px-5 py-2.5 text-right">
+              <td class="px-6 py-3" />
+              <td class="px-6 py-3 text-right">
                 <span class="font-semibold text-slate-900 tabular-nums">{totalTerms}</span>
               </td>
             </tr>

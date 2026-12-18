@@ -1,6 +1,12 @@
 export const DEFAULT_CLEF_MODEL = '@cf/cloudflare/clef-flash';
 export const DEFAULT_BASE_URL = 'https://api.cloudflare.com/client/v4';
+export const LOCAL_PROXY_BASE_URL = '/cf-api';
 export const DEFAULT_INSTRUCTIONS = 'Which category heading best fits this term?';
+
+export function isLocalHost() {
+  if (typeof window === 'undefined' || !window.location) return false;
+  return ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+}
 
 export const WORKER_PROXY_SNIPPET = `export default {
   async fetch(request) {

@@ -310,42 +310,29 @@ export function App() {
   };
 
   return (
-    <div class="min-h-screen bg-slate-50 text-slate-900">
-      <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div class="flex items-center gap-3">
-            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-sky-400 shadow-xs">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16" />
-              </svg>
-            </div>
-            <div>
-              <h1 class="text-lg font-bold tracking-tight text-slate-900">
-                SystemOne Organizer
-              </h1>
-              <p class="text-xs text-slate-500">
-                Sort arbitrary terms into categories with Cloudflare Workers AI{' '}
-                <code class="font-mono text-slate-700">@cf/cloudflare/clef-flash</code>
-              </p>
-            </div>
+    <div class="min-h-screen bg-white text-slate-900">
+      <header class="mx-auto max-w-5xl px-4 pt-10 pb-6 sm:px-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              SystemOne Organizer
+            </h1>
+            <p class="text-base text-slate-500">
+              Group terms into categories with Cloudflare Workers AI.
+            </p>
           </div>
 
           <a
             href="https://developers.cloudflare.com/workers-ai/models/clef-flash/"
             target="_blank"
             rel="noreferrer"
-            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
           >
-            Clef Decision Model Docs
-            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+            Docs
+            <svg class="h-4 w-4 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fill-rule="evenodd"
-                d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5z"
-                clip-rule="evenodd"
-              />
-              <path
-                fill-rule="evenodd"
-                d="M6.194 12.753a.75.75 0 001.06.053L16.5 4.44v2.81a.75.75 0 001.5 0v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 000 1.5h2.553l-9.056 8.194a.75.75 0 00-.053 1.06z"
+                d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
                 clip-rule="evenodd"
               />
             </svg>
@@ -353,7 +340,7 @@ export function App() {
         </div>
       </header>
 
-      <main class="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+      <main class="mx-auto max-w-5xl space-y-6 px-4 pb-14 sm:px-6">
         <SettingsPanel
           settings={settings}
           onUpdateSettings={setSettings}
@@ -412,7 +399,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          class="fixed bottom-5 right-5 z-50 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg"
+          class="fixed bottom-5 right-5 z-50 rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-lg"
         >
           {toast}
         </div>

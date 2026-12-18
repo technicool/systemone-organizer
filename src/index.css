@@ -3,3 +3,40 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Subtle pastel gradient + grid textures inspired by modern docs cards */
+.card-surface-neutral {
+  background-color: #fafafa;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  background-size: 20px 20px, 20px 20px, 100% 100%;
+}
+
+.card-surface-sky {
+  background-color: #f0f9ff;
+  background-image:
+    linear-gradient(to right, rgba(14, 165, 233, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 165, 233, 0.055) 1px, transparent 1px),
+    linear-gradient(135deg, #f5faff 0%, #e6f4ff 100%);
+  background-size: 20px 20px, 20px 20px, 100% 100%;
+}
+
+.card-surface-lavender {
+  background-color: #f8f7ff;
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+    linear-gradient(135deg, #faf8ff 0%, #eff6ff 100%);
+  background-size: 20px 20px, 20px 20px, 100% 100%;
+}
+
+.card-surface-mint {
+  background-color: #f2fbf6;
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(135deg, #f6fdf9 0%, #e8f8ef 100%);
+  background-size: 20px 20px, 20px 20px, 100% 100%;
+}

@@ -2,6 +2,8 @@ import {
   DEFAULT_BASE_URL,
   DEFAULT_CLEF_MODEL,
   DEFAULT_INSTRUCTIONS,
+  LOCAL_PROXY_BASE_URL,
+  isLocalHost,
 } from './cloudflare.js';
 
 const CATEGORIES_KEY = 'systemone_categories_v1';
@@ -51,7 +53,7 @@ export function getDefaultSettings() {
     apiToken: '',
     modelPath: DEFAULT_CLEF_MODEL,
     instructions: DEFAULT_INSTRUCTIONS,
-    baseUrl: DEFAULT_BASE_URL,
+    baseUrl: isLocalHost() ? LOCAL_PROXY_BASE_URL : DEFAULT_BASE_URL,
   };
 }
 
@@ -100,7 +102,9 @@ export function loadSettings() {
           : defaults.instructions,
       baseUrl:
         typeof parsed.baseUrl === 'string' && parsed.baseUrl.trim()
-          ? parsed.baseUrl
+          ? isLocalHost() && parsed.baseUrl.trim() === DEFAULT_BASE_URL
+            ? LOCAL_PROXY_BASE_URL
+            : parsed.baseUrl
           : defaults.baseUrl,
     };
   } catch {

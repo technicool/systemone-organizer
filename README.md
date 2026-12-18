@@ -19,11 +19,11 @@ Live GitHub Pages site: **https://technicool.github.io/systemone-organizer/**
 
 ## Using with Your Cloudflare API Token
 
-1. Open **Cloudflare API Settings** at the top of the page.
-2. Enter your **Cloudflare Account ID** and a **Cloudflare API Token** with **Workers AI: Read/Edit** permissions.
-3. **CORS Proxy note for browser usage:** Cloudflare's global `api.cloudflare.com` endpoint does not return `Access-Control-Allow-Origin` headers for browser origins.
-   - When running **locally** with `npm run dev`, open **Advanced & CORS Proxy** and click `/cf-api` to route through Vite's built-in dev proxy.
-   - When using the **GitHub Pages** site, deploy the 20-line Cloudflare Worker shown in the **Advanced & CORS Proxy** panel and paste your `workers.dev` URL into **API Base URL / CORS Proxy**.
+1. Open **Cloudflare API** at the top of the page.
+2. Enter your **Account ID** and an **API Token** with **Workers AI: Read/Edit** permissions.
+3. **CORS & GitHub Pages note:** Due to current browser CORS security requirements, `api.cloudflare.com` blocks direct requests from browser origins (including GitHub Pages).
+   - **Recommended (Local Dev Server):** Clone the repo and run `npm install && npm run dev`. The Vite dev server includes a built-in `/cf-api` proxy endpoint to `https://api.cloudflare.com/client/v4`, and the app automatically uses `/cf-api` on `localhost`.
+   - **Alternative (Custom Proxy):** If you want to use the hosted GitHub Pages build directly, deploy the Cloudflare Worker snippet shown in **Advanced & CORS** and paste its `workers.dev` URL into **Base URL**.
 
 ## Local Development
 
