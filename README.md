@@ -1,6 +1,6 @@
 # SystemOne Organizer
 
-A pure web-based **Preact + Tailwind CSS v4 + Vite** application for organizing arbitrary terms into categories using Cloudflare Workers AI's [`@cf/cloudflare/clef-flash`](https://developers.cloudflare.com/workers-ai/models/clef-flash/) decision model.
+A pure web-based **Preact + Tailwind CSS v4 + Vite** application for organizing arbitrary terms into categories using Cloudflare Workers AI's [`@cf/cloudflare/clef-flash`](https://developers.cloudflare.com/workers-ai/models/clef-flash/) or TypeSafe AI's [`jev`](https://docs.typesafe.ai/introduction) System One decision model.
 
 Live GitHub Pages site: **https://technicool.github.io/systemone-organizer/**
 
@@ -11,9 +11,10 @@ Live GitHub Pages site: **https://technicool.github.io/systemone-organizer/**
   - Terms render as comma-separated text for clean native selection, plus a per-row **Copy** button that copies `term1, term2, ...` to the clipboard.
   - **Copy Markdown** exports all categories and terms as a Markdown nested list (`- **Category**` with indented `- Term` items) or `## Category` headings.
   - **Import** supports pasting Markdown nested lists, `## Heading` sections, or `**Heading:** term1, term2` blocks.
-- **AI Sorting via Cloudflare Clef Decision Model**
+- **AI Sorting via Cloudflare Clef or TypeSafe AI Jev**
   - Enter new terms one per line and click **Add & Sort** (`⌘/Ctrl + Enter`).
-  - Each term is classified using `@cf/cloudflare/clef-flash` with your current categories and their existing terms as choice criteria.
+  - Toggle between Cloudflare Workers AI (`@cf/cloudflare/clef-flash`) and TypeSafe AI (`jev-latest`) in the configuration card.
+  - Each term is classified using your current categories and their existing terms as choice criteria.
 - **Client-Only Storage**
   - Categories and API settings are stored only in your browser's `localStorage`.
 

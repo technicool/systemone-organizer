@@ -7,6 +7,10 @@ import {
   pickCategoryForTerm,
 } from '../src/lib/cloudflare.js';
 import {
+  DEFAULT_TYPESAFE_MODEL,
+  pickCategoryWithTypeSafe,
+} from '../src/lib/typesafe.js';
+import {
   formatCategoriesCsv,
   formatMarkdownHeadings,
   formatMarkdownNestedList,
@@ -161,6 +165,120 @@ test('pickCategoryForTerm flags likely CORS TypeError on direct api.cloudflare.c
         term: 'Docker',
         categories: [{ id: 'c1', name: 'Cloud', terms: ['AWS'] }],
         settings: { accountId: 'acc', apiToken: 'tok' },
+        fetchImpl: mockFetch,
+      }),
+    (err) => {
+      assert.equal(err.isCorsLikely, true);
+      assert.match(err.message, /CORS/);
+      return true;
+    },
+  );
+});
+
+test('pickCategoryWithTypeSafe sends expected System One Jev request and resolves choice', async () => {
+  const calls = [];
+  const mockFetch = async (url, init) => {
+    calls.push({ url, init });
+    return {
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      json: async () => ({
+        model: 'jev-1.14.0',
+        answers: {
+          section: {
+            type: 'choice',
+            choice: 'Backend & Data',
+            confidence: 0.91,
+            probabilities: {
+              Frontend: 0.04,
+              'Backend & Data': 0.96,
+            },
+          },
+        },
+      }),
+    };
+  };
+
+  const categories = [
+    { id: 'c1', name: 'Frontend', terms: ['Preact', 'Vite'] },
+    { id: 'c2', name: 'Backend & Data', terms: ['PostgreSQL', 'Redis'] },
+  ];
+
+  const decision = await pickCategoryWithTypeSafe({
+    term: 'SQLite',
+    categories,
+    settings: {
+      provider: 'typesafe',
+      typesafeApiKey: 'ts-secret-key',
+      typesafeModel: DEFAULT_TYPESAFE_MODEL,
+      instructions: 'Pick the best group',
+    },
+    fetchImpl: mockFetch,
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.typesafe.ai/v1/systemone');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer ts-secret-key');
+
+  const body = JSON.parse(calls[0].init.body);
+  assert.deepEqual(body, {
+    model: 'jev-latest',
+    state: 'SQLite',
+    questions: {
+      section: {
+        type: 'choice',
+        instructions: 'Pick the best group',
+        criteria: {
+          Frontend: 'Preact, Vite',
+          'Backend & Data': 'PostgreSQL, Redis',
+        },
+      },
+    },
+  });
+
+  assert.deepEqual(decision, {
+    categoryId: 'c2',
+    categoryName: 'Backend & Data',
+    rawChoice: 'Backend & Data',
+    confidence: 0.91,
+  });
+});
+
+test('pickCategoryWithTypeSafe formats TypeSafe API errors', async () => {
+  const mockFetch = async () => ({
+    ok: false,
+    status: 401,
+    statusText: 'Unauthorized',
+    json: async () => ({
+      detail: 'Invalid API key',
+    }),
+  });
+
+  await assert.rejects(
+    () =>
+      pickCategoryWithTypeSafe({
+        term: 'Docker',
+        categories: [{ id: 'c1', name: 'Cloud', terms: ['AWS'] }],
+        settings: { provider: 'typesafe', typesafeApiKey: 'bad' },
+        fetchImpl: mockFetch,
+      }),
+    /TypeSafe AI request failed \(401\): Invalid API key/,
+  );
+});
+
+test('pickCategoryWithTypeSafe flags likely CORS TypeError on direct api.typesafe.ai call', async () => {
+  const mockFetch = async () => {
+    throw new TypeError('Failed to fetch');
+  };
+
+  await assert.rejects(
+    () =>
+      pickCategoryWithTypeSafe({
+        term: 'Docker',
+        categories: [{ id: 'c1', name: 'Cloud', terms: ['AWS'] }],
+        settings: { provider: 'typesafe', typesafeApiKey: 'ts-key' },
         fetchImpl: mockFetch,
       }),
     (err) => {

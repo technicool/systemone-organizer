@@ -7,6 +7,13 @@ import {
   WORKER_PROXY_SNIPPET,
   isLocalHost,
 } from '../lib/cloudflare.js';
+import {
+  DEFAULT_TYPESAFE_BASE_URL,
+  DEFAULT_TYPESAFE_MODEL,
+  LOCAL_TYPESAFE_PROXY_BASE_URL,
+  TYPESAFE_WORKER_PROXY_SNIPPET,
+} from '../lib/typesafe.js';
+import { hasActiveCredentials } from '../lib/storage.js';
 
 export function SettingsPanel({
   settings,
@@ -21,8 +28,12 @@ export function SettingsPanel({
   const [showToken, setShowToken] = useState(false);
   const [copiedWorker, setCopiedWorker] = useState(false);
 
-  const hasCredentials =
-    Boolean(settings.accountId.trim()) && Boolean(settings.apiToken.trim());
+  const isTypeSafe = settings.provider === 'typesafe';
+  const hasCredentials = hasActiveCredentials(settings);
+  const activeModelLabel = isTypeSafe
+    ? settings.typesafeModel.trim() || DEFAULT_TYPESAFE_MODEL
+    : (settings.modelPath.trim() || DEFAULT_CLEF_MODEL).split('/').pop();
+  const workerSnippet = isTypeSafe ? TYPESAFE_WORKER_PROXY_SNIPPET : WORKER_PROXY_SNIPPET;
 
   const handleFieldChange = (field) => (e) => {
     onUpdateSettings({
@@ -31,8 +42,17 @@ export function SettingsPanel({
     });
   };
 
+  const handleProviderChange = (provider) => {
+    if (settings.provider === provider) return;
+    setShowToken(false);
+    onUpdateSettings({
+      ...settings,
+      provider,
+    });
+  };
+
   const handleCopyWorker = async () => {
-    const ok = await onCopyText(WORKER_PROXY_SNIPPET, 'Cloudflare Worker proxy code copied');
+    const ok = await onCopyText(workerSnippet, 'Cloudflare Worker proxy code copied');
     if (ok) {
       setCopiedWorker(true);
       setTimeout(() => setCopiedWorker(false), 1800);
@@ -58,7 +78,12 @@ export function SettingsPanel({
             </svg>
           </span>
           <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-            <h2 class="text-base font-bold tracking-tight text-slate-900">Cloudflare API</h2>
+            <h2 class="text-base font-bold tracking-tight text-slate-900">
+              {isTypeSafe ? 'TypeSafe AI' : 'Cloudflare API'}
+            </h2>
+            <span class="inline-flex items-center rounded-full bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-700">
+              {activeModelLabel}
+            </span>
             {hasCredentials ? (
               <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -87,40 +112,55 @@ export function SettingsPanel({
 
       {isOpen && (
         <div class="border-t border-indigo-200/50 bg-white/75 px-6 py-5 space-y-4">
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                for="cf-account-id"
-                class="block text-xs font-semibold text-slate-700 mb-1.5"
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-slate-700">Decision provider</span>
+            <div
+              role="group"
+              aria-label="Decision provider"
+              class="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={!isTypeSafe}
+                onClick={() => handleProviderChange('cloudflare')}
+                class={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  !isTypeSafe
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                Account ID
-              </label>
-              <input
-                id="cf-account-id"
-                type="text"
-                value={settings.accountId}
-                onInput={handleFieldChange('accountId')}
-                placeholder="e.g. 8a4f2c1b9e0d..."
-                autocomplete="off"
-                spellcheck={false}
-                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-              />
+                Cloudflare Workers AI (Clef)
+              </button>
+              <button
+                type="button"
+                aria-pressed={isTypeSafe}
+                onClick={() => handleProviderChange('typesafe')}
+                class={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  isTypeSafe
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                TypeSafe AI (Jev)
+              </button>
             </div>
+          </div>
 
-            <div>
+          {isTypeSafe ? (
+            <div class="space-y-1.5">
               <label
-                for="cf-api-token"
-                class="block text-xs font-semibold text-slate-700 mb-1.5"
+                for="ts-api-key"
+                class="block text-xs font-semibold text-slate-700"
               >
-                API Token
+                TypeSafe AI API Key
               </label>
               <div class="relative">
                 <input
-                  id="cf-api-token"
+                  id="ts-api-key"
                   type={showToken ? 'text' : 'password'}
-                  value={settings.apiToken}
-                  onInput={handleFieldChange('apiToken')}
-                  placeholder="Workers AI token"
+                  value={settings.typesafeApiKey}
+                  onInput={handleFieldChange('typesafeApiKey')}
+                  placeholder="TypeSafe AI API key"
                   autocomplete="off"
                   spellcheck={false}
                   class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-3.5 pr-16 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
@@ -133,24 +173,87 @@ export function SettingsPanel({
                   {showToken ? 'Hide' : 'Show'}
                 </button>
               </div>
+              <p class="text-xs text-slate-500">
+                Uses TypeSafe AI&apos;s <code class="font-mono text-slate-700">{activeModelLabel}</code> model via{' '}
+                <a
+                  href="https://docs.typesafe.ai/introduction"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="font-medium text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900"
+                >
+                  System One API
+                </a>
+                .
+              </p>
             </div>
-          </div>
+          ) : (
+            <>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    for="cf-account-id"
+                    class="block text-xs font-semibold text-slate-700 mb-1.5"
+                  >
+                    Account ID
+                  </label>
+                  <input
+                    id="cf-account-id"
+                    type="text"
+                    value={settings.accountId}
+                    onInput={handleFieldChange('accountId')}
+                    placeholder="e.g. 8a4f2c1b9e0d..."
+                    autocomplete="off"
+                    spellcheck={false}
+                    class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                  />
+                </div>
 
-          {!isLocalHost() && settings.baseUrl.includes('api.cloudflare.com') && (
-            <div class="rounded-xl border border-amber-200/80 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
-              Due to browser CORS security requirements, the GitHub-deployed version cannot call{' '}
-              <code class="font-mono">api.cloudflare.com</code> directly. Run the dev server locally (
-              <code class="font-mono">npm run dev</code>) to use the built-in{' '}
-              <code class="font-mono">/cf-api</code> proxy, or set a custom proxy URL in{' '}
-              <button
-                type="button"
-                onClick={onToggleCorsGuide}
-                class="font-semibold underline hover:text-amber-950"
-              >
-                Advanced &amp; CORS
-              </button>
-              .
-            </div>
+                <div>
+                  <label
+                    for="cf-api-token"
+                    class="block text-xs font-semibold text-slate-700 mb-1.5"
+                  >
+                    API Token
+                  </label>
+                  <div class="relative">
+                    <input
+                      id="cf-api-token"
+                      type={showToken ? 'text' : 'password'}
+                      value={settings.apiToken}
+                      onInput={handleFieldChange('apiToken')}
+                      placeholder="Workers AI token"
+                      autocomplete="off"
+                      spellcheck={false}
+                      class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-3.5 pr-16 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowToken((prev) => !prev)}
+                      class="absolute inset-y-1.5 right-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    >
+                      {showToken ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {!isLocalHost() && settings.baseUrl.includes('api.cloudflare.com') && (
+                <div class="rounded-xl border border-amber-200/80 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+                  Due to browser CORS security requirements, the GitHub-deployed version cannot call{' '}
+                  <code class="font-mono">api.cloudflare.com</code> directly. Run the dev server locally (
+                  <code class="font-mono">npm run dev</code>) to use the built-in{' '}
+                  <code class="font-mono">/cf-api</code> proxy, or set a custom proxy URL in{' '}
+                  <button
+                    type="button"
+                    onClick={onToggleCorsGuide}
+                    class="font-semibold underline hover:text-amber-950"
+                  >
+                    Advanced &amp; CORS
+                  </button>
+                  .
+                </div>
+              )}
+            </>
           )}
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -191,40 +294,84 @@ export function SettingsPanel({
 
           {showCorsGuide && (
             <div class="rounded-xl border border-slate-200/80 bg-white p-4 space-y-3">
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    for="cf-model-path"
-                    class="block text-xs font-semibold text-slate-700 mb-1"
-                  >
-                    Model
-                  </label>
-                  <input
-                    id="cf-model-path"
-                    type="text"
-                    value={settings.modelPath}
-                    onInput={handleFieldChange('modelPath')}
-                    placeholder={DEFAULT_CLEF_MODEL}
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-                  />
+              {isTypeSafe ? (
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      for="ts-model"
+                      class="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Model
+                    </label>
+                    <input
+                      id="ts-model"
+                      type="text"
+                      list="ts-jev-models"
+                      value={settings.typesafeModel}
+                      onInput={handleFieldChange('typesafeModel')}
+                      placeholder={DEFAULT_TYPESAFE_MODEL}
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                    />
+                    <datalist id="ts-jev-models">
+                      <option value="jev-latest" />
+                      <option value="jev-preview" />
+                      <option value="jev-1.16.0" />
+                      <option value="jev-1.14.0" />
+                    </datalist>
+                  </div>
+                  <div>
+                    <label
+                      for="ts-base-url"
+                      class="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Base URL
+                    </label>
+                    <input
+                      id="ts-base-url"
+                      type="text"
+                      value={settings.typesafeBaseUrl}
+                      onInput={handleFieldChange('typesafeBaseUrl')}
+                      placeholder={DEFAULT_TYPESAFE_BASE_URL}
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label
-                    for="cf-base-url"
-                    class="block text-xs font-semibold text-slate-700 mb-1"
-                  >
-                    Base URL
-                  </label>
-                  <input
-                    id="cf-base-url"
-                    type="text"
-                    value={settings.baseUrl}
-                    onInput={handleFieldChange('baseUrl')}
-                    placeholder={DEFAULT_BASE_URL}
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-                  />
+              ) : (
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      for="cf-model-path"
+                      class="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Model
+                    </label>
+                    <input
+                      id="cf-model-path"
+                      type="text"
+                      value={settings.modelPath}
+                      onInput={handleFieldChange('modelPath')}
+                      placeholder={DEFAULT_CLEF_MODEL}
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="cf-base-url"
+                      class="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Base URL
+                    </label>
+                    <input
+                      id="cf-base-url"
+                      type="text"
+                      value={settings.baseUrl}
+                      onInput={handleFieldChange('baseUrl')}
+                      placeholder={DEFAULT_BASE_URL}
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div>
                 <label
@@ -244,33 +391,77 @@ export function SettingsPanel({
               </div>
 
               <div class="rounded-xl border border-sky-200/70 bg-sky-50/60 p-3.5 text-xs text-slate-700 space-y-2.5">
-                <p>
-                  Due to browser CORS security requirements, <code class="font-mono text-slate-900">api.cloudflare.com</code> blocks direct browser requests.
-                </p>
-                <ul class="list-disc pl-4 space-y-1">
-                  <li>
-                    <strong>GitHub-deployed version:</strong> Run the dev server locally (<code class="font-mono text-slate-900">npm install &amp;&amp; npm run dev</code>) so requests proxy through{' '}
-                    <button
-                      type="button"
-                      onClick={() => onUpdateSettings({ ...settings, baseUrl: LOCAL_PROXY_BASE_URL })}
-                      class="font-mono font-semibold text-sky-700 underline hover:text-sky-900"
-                    >
-                      /cf-api
-                    </button>{' '}
-                    automatically.
-                  </li>
-                  <li>
-                    <strong>Custom proxy:</strong> Deploy the Worker below and paste its URL in Base URL (or reset to{' '}
-                    <button
-                      type="button"
-                      onClick={() => onUpdateSettings({ ...settings, baseUrl: DEFAULT_BASE_URL })}
-                      class="font-mono font-semibold text-sky-700 underline hover:text-sky-900"
-                    >
-                      default
-                    </button>
-                    ).
-                  </li>
-                </ul>
+                {isTypeSafe ? (
+                  <>
+                    <p>
+                      If browser CORS blocks direct requests to <code class="font-mono text-slate-900">api.typesafe.ai</code>, route them through a proxy:
+                    </p>
+                    <ul class="list-disc pl-4 space-y-1">
+                      <li>
+                        <strong>Local dev server:</strong> Run <code class="font-mono text-slate-900">npm install &amp;&amp; npm run dev</code> to proxy through{' '}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({
+                              ...settings,
+                              typesafeBaseUrl: LOCAL_TYPESAFE_PROXY_BASE_URL,
+                            })
+                          }
+                          class="font-mono font-semibold text-sky-700 underline hover:text-sky-900"
+                        >
+                          /ts-api
+                        </button>{' '}
+                        automatically.
+                      </li>
+                      <li>
+                        <strong>Custom proxy:</strong> Deploy the Worker below and paste its URL in Base URL (or reset to{' '}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({
+                              ...settings,
+                              typesafeBaseUrl: DEFAULT_TYPESAFE_BASE_URL,
+                            })
+                          }
+                          class="font-mono font-semibold text-sky-700 underline hover:text-sky-900"
+                        >
+                          default
+                        </button>
+                        ).
+                      </li>
+                    </ul>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Due to browser CORS security requirements, <code class="font-mono text-slate-900">api.cloudflare.com</code> blocks direct browser requests.
+                    </p>
+                    <ul class="list-disc pl-4 space-y-1">
+                      <li>
+                        <strong>GitHub-deployed version:</strong> Run the dev server locally (<code class="font-mono text-slate-900">npm install &amp;&amp; npm run dev</code>) so requests proxy through{' '}
+                        <button
+                          type="button"
+                          onClick={() => onUpdateSettings({ ...settings, baseUrl: LOCAL_PROXY_BASE_URL })}
+                          class="font-mono font-semibold text-sky-700 underline hover:text-sky-900"
+                        >
+                          /cf-api
+                        </button>{' '}
+                        automatically.
+                      </li>
+                      <li>
+                        <strong>Custom proxy:</strong> Deploy the Worker below and paste its URL in Base URL (or reset to{' '}
+                        <button
+                          type="button"
+                          onClick={() => onUpdateSettings({ ...settings, baseUrl: DEFAULT_BASE_URL })}
+                          class="font-mono font-semibold text-sky-700 underline hover:text-sky-900"
+                        >
+                          default
+                        </button>
+                        ).
+                      </li>
+                    </ul>
+                  </>
+                )}
                 <div class="overflow-hidden rounded-xl bg-slate-950 shadow-sm">
                   <div class="flex items-center justify-between border-b border-slate-800 px-3.5 py-2 text-[11px] text-slate-400">
                     <span class="font-mono">worker.js</span>
@@ -283,7 +474,7 @@ export function SettingsPanel({
                     </button>
                   </div>
                   <pre class="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
-                    {WORKER_PROXY_SNIPPET}
+                    {workerSnippet}
                   </pre>
                 </div>
               </div>

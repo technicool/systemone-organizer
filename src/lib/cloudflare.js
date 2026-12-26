@@ -141,6 +141,34 @@ export async function runClef({
 }
 
 /**
+ * Resolve a System One / Clef choice answer to a category ID and metadata.
+ */
+export function resolveCategoryDecision({ result, categories, idByName, idByLowerName }) {
+  const sectionAnswer = result?.answers?.section;
+  const rawChoice = sectionAnswer?.choice ?? null;
+  let categoryId = rawChoice != null ? (idByName.get(rawChoice) ?? null) : null;
+
+  if (!categoryId && typeof rawChoice === 'string') {
+    categoryId = idByLowerName.get(rawChoice.trim().toLowerCase()) ?? null;
+  }
+
+  const matchedCategory = categories.find((c) => c.id === categoryId) ?? null;
+  const choiceProbability =
+    rawChoice != null && sectionAnswer?.probabilities && typeof sectionAnswer.probabilities === 'object'
+      ? sectionAnswer.probabilities[rawChoice]
+      : null;
+  const confidence =
+    sectionAnswer?.confidence ?? choiceProbability ?? sectionAnswer?.probability ?? null;
+
+  return {
+    categoryId,
+    categoryName: matchedCategory ? matchedCategory.name : null,
+    rawChoice,
+    confidence,
+  };
+}
+
+/**
  * Pick the best matching category ID for a term using the Clef decision model.
  */
 export async function pickCategoryForTerm({ term, categories, settings, fetchImpl = fetch }) {
@@ -167,22 +195,5 @@ export async function pickCategoryForTerm({ term, categories, settings, fetchImp
     fetchImpl,
   });
 
-  const sectionAnswer = result?.answers?.section;
-  const rawChoice = sectionAnswer?.choice ?? null;
-  let categoryId = rawChoice != null ? (idByName.get(rawChoice) ?? null) : null;
-
-  if (!categoryId && typeof rawChoice === 'string') {
-    categoryId = idByLowerName.get(rawChoice.trim().toLowerCase()) ?? null;
-  }
-
-  const matchedCategory = categories.find((c) => c.id === categoryId) ?? null;
-  const confidence =
-    sectionAnswer?.confidence ?? sectionAnswer?.probability ?? null;
-
-  return {
-    categoryId,
-    categoryName: matchedCategory ? matchedCategory.name : null,
-    rawChoice,
-    confidence,
-  };
+  return resolveCategoryDecision({ result, categories, idByName, idByLowerName });
 }

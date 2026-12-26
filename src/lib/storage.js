@@ -5,6 +5,11 @@ import {
   LOCAL_PROXY_BASE_URL,
   isLocalHost,
 } from './cloudflare.js';
+import {
+  DEFAULT_TYPESAFE_BASE_URL,
+  DEFAULT_TYPESAFE_MODEL,
+  LOCAL_TYPESAFE_PROXY_BASE_URL,
+} from './typesafe.js';
 
 const CATEGORIES_KEY = 'systemone_categories_v1';
 const SETTINGS_KEY = 'systemone_settings_v1';
@@ -49,12 +54,25 @@ export function cloneDefaultCategories() {
 
 export function getDefaultSettings() {
   return {
+    provider: 'cloudflare',
     accountId: '',
     apiToken: '',
     modelPath: DEFAULT_CLEF_MODEL,
     instructions: DEFAULT_INSTRUCTIONS,
     baseUrl: isLocalHost() ? LOCAL_PROXY_BASE_URL : DEFAULT_BASE_URL,
+    typesafeApiKey: '',
+    typesafeModel: DEFAULT_TYPESAFE_MODEL,
+    typesafeBaseUrl: isLocalHost()
+      ? LOCAL_TYPESAFE_PROXY_BASE_URL
+      : DEFAULT_TYPESAFE_BASE_URL,
   };
+}
+
+export function hasActiveCredentials(settings) {
+  if (settings?.provider === 'typesafe') {
+    return Boolean(settings.typesafeApiKey?.trim());
+  }
+  return Boolean(settings?.accountId?.trim()) && Boolean(settings?.apiToken?.trim());
 }
 
 export function loadCategories() {
@@ -90,6 +108,7 @@ export function loadSettings() {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
+      provider: parsed.provider === 'typesafe' ? 'typesafe' : 'cloudflare',
       accountId: typeof parsed.accountId === 'string' ? parsed.accountId : defaults.accountId,
       apiToken: typeof parsed.apiToken === 'string' ? parsed.apiToken : defaults.apiToken,
       modelPath:
@@ -106,6 +125,20 @@ export function loadSettings() {
             ? LOCAL_PROXY_BASE_URL
             : parsed.baseUrl
           : defaults.baseUrl,
+      typesafeApiKey:
+        typeof parsed.typesafeApiKey === 'string'
+          ? parsed.typesafeApiKey
+          : defaults.typesafeApiKey,
+      typesafeModel:
+        typeof parsed.typesafeModel === 'string' && parsed.typesafeModel.trim()
+          ? parsed.typesafeModel
+          : defaults.typesafeModel,
+      typesafeBaseUrl:
+        typeof parsed.typesafeBaseUrl === 'string' && parsed.typesafeBaseUrl.trim()
+          ? isLocalHost() && parsed.typesafeBaseUrl.trim() === DEFAULT_TYPESAFE_BASE_URL
+            ? LOCAL_TYPESAFE_PROXY_BASE_URL
+            : parsed.typesafeBaseUrl
+          : defaults.typesafeBaseUrl,
     };
   } catch {
     return defaults;
@@ -121,11 +154,17 @@ export function saveSettings(settings) {
 }
 
 export function clearCredentials(currentSettings) {
-  const next = {
-    ...currentSettings,
-    accountId: '',
-    apiToken: '',
-  };
+  const next =
+    currentSettings?.provider === 'typesafe'
+      ? {
+          ...currentSettings,
+          typesafeApiKey: '',
+        }
+      : {
+          ...currentSettings,
+          accountId: '',
+          apiToken: '',
+        };
   saveSettings(next);
   return next;
 }
